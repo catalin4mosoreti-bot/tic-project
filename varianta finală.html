@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conectarea la Internet</title>
+  <style>
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      color: white;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      transition: background 0.8s, color 0.8s;
+    }
+    body.dark { background: #000814; color: #cbd5e1; transition: background 0.8s, color 0.8s; }
+
+    /* ===== INTRO ===== */
+    .intro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .intro h1 {
+      font-size: 2.8rem;
+      color: #00eaff;
+      text-shadow: 0 0 20px #00eaff;
+      opacity: 0;
+      transform: translateY(-30px);
+      animation: fadeIn 2s ease forwards;
+    }
+    .intro p {
+      font-size: 1.2rem;
+      color: #e2e8f0;
+      margin-top: 15px;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeIn 2s ease 0.8s forwards;
+    }
+    .scroll-btn {
+      margin-top: 40px;
+      padding: 10px 20px;
+      background: none;
+      border: 2px solid #00eaff;
+      border-radius: 10px;
+      color: #00eaff;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+      opacity: 0;
+      animation: fadeIn 2s ease 1.6s forwards;
+    }
+    .scroll-btn:hover {
+      background: #00eaff;
+      color: #020617;
+      box-shadow: 0 0 15px #00eaff;
+    }
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    canvas#introParticles {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+    }
+
+    /* ===== RESTUL ===== */
+    canvas#fireLines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(10, 20, 50, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      z-index: 10;
+    }
+    header h1 {
+      font-size: 1.4rem;
+      color: #00eaff;
+      text-shadow: 0 0 10px #00eaff;
+    }
+    nav a {
+      color: white;
+      margin-left: 15px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    nav a:hover {
+      color: #00eaff;
+      text-shadow: 0 0 5px #00eaff;
+    }
+    #toggleTheme {
+      background: none;
+      border: 2px solid #00eaff;
+      color: #00eaff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.4s;
+    }
+    #toggleTheme:hover {
+      background: #00eaff;
+      color: #020617;
+      box-shadow: 0 0 15px #00eaff;
+    }
+    section {
+      padding: 80px 20px;
+      max-width: 900px;
+      margin: auto;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 1.2s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    h2 {
+      color: #00eaff;
+      text-shadow: 0 0 15px #00eaff;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 10px;
+      margin-bottom: 25px;
+    }
+    ul { text-align: left; max-width: 700px; margin: auto; }
+    li { margin-bottom: 10px; }
+
+    /* Sidebar */
+    #sidebar {
+      position: fixed;
+      top: 70px;
+      left: 0;
+      background: rgba(10,20,50,0.6);
+      backdrop-filter: blur(8px);
+      padding: 15px;
+      border-radius: 0 10px 10px 0;
+      z-index: 5;
+    }
+    #sidebar a {
+      display: block;
+      color: white;
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: 0.3s;
+    }
+    #sidebar a:hover, #sidebar a.active {
+      color: #00eaff;
+      text-shadow: 0 0 10px #00eaff;
+    }
+
+    /* Galerie */
+    .galerie {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding-top: 20px;
+    }
+    .galerie img {
+      width: 100%;
+      border-radius: 10px;
+      transition: all 0.4s ease;
+      cursor: pointer;
+    }
+    .galerie img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00eaff;
+    }
+
+    /* Fapte interesante */
+    .facts {
+      display: grid;
+      gap: 15px;
+    }
+    .fact {
+      background: rgba(255,255,255,0.05);
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      transition: transform 0.4s;
+    }
+    .fact:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 15px #00eaff;
+    }
+
+    /* Test conexiune */
+    .test {
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    #testBtn {
+      background: #00eaff;
+      color: black;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    #testBtn:hover {
+      box-shadow: 0 0 15px #00eaff;
+    }
+    #result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO CU FADE-IN -->
+  <section class="intro">
+    <canvas id="introParticles"></canvas>
+    <h2 style="font-size:2.2rem;color:#00eaff;text-shadow:0 0 25px #00eaff;margin-bottom:20px;">Creat de Mosoreti Cătălin</h2>
+    <h1>Conectarea la Internet</h1>
+    <p>Modalități de conectare și importanța rețelei globale</p>
+    <a href="#content" class="scroll-btn">↓ Explorează mai jos ↓</a>
+  </section>
+
+  <div id="content"></div>
+
+  <canvas id="fireLines"></canvas>
+  <header>
+    <h2 style="font-size:2.2rem;color:#00eaff;text-shadow:0 0 25px #00eaff;margin-bottom:20px;">Creat de Mosoreti Cătălin</h2>
+    <h1>Conectarea la Internet</h1>
+    <nav>
+      <a href="#ce-este">Ce este</a>
+      <a href="#modalitati">Modalități</a>
+      <a href="#importanta">Importanță</a>
+      <a href="#stiati">Știați că</a>
+      <a href="#test">Testează</a>
+      <button id="toggleTheme">🌙</button>
+    </nav>
+  </header>
+
+  <div id="sidebar">
+    <a href="#ce-este">Ce este Internetul</a>
+    <a href="#echipamente">Echipamente</a>
+    <a href="#modalitati">Modalități de conectare</a>
+    <a href="#importanta">Importanța</a>
+  </div>
+
+  <section id="ce-este">
+    <h2>Ce este Internetul</h2>
+    <p>Internetul este o rețea globală uriașă care conectează milioane de calculatoare și dispozitive din întreaga lume...</p>
+    <p>Conectarea la Internet înseamnă stabilirea unei legături între un dispozitiv și rețeaua mondială.</p>
+  </section>
+
+  <section id="echipamente">
+    <h2>Echipamente necesare</h2>
+    <ul>
+      <li>Un dispozitiv (calculator, laptop, smartphone, tabletă etc.);</li>
+      <li>Un modem sau router;</li>
+      <li>Un furnizor de servicii Internet (ISP);</li>
+      <li>Un tip de conexiune (cablu, Wi-Fi, fibră optică, satelit).</li>
+    </ul>
+  </section>
+
+  <section id="modalitati">
+    <h2>Modalități de conectare</h2>
+    <ul>
+      <li><b>Prin cablu (Ethernet):</b> rapid și stabil.</li>
+      <li><b>Fără fir (Wi-Fi):</b> mobil și comod.</li>
+      <li><b>Rețea mobilă (3G, 4G, 5G):</b> acces oriunde există semnal.</li>
+      <li><b>Prin fibră optică:</b> cea mai rapidă metodă.</li>
+      <li><b>Prin satelit:</b> pentru zone izolate.</li>
+      <li><b>Rețele publice:</b> acces gratuit, dar riscuri de securitate.</li>
+    </ul>
+    <div class="galerie">
+      <img src="poze/internet1.jpg" alt="Conectare Wi-Fi">
+      <img src="poze/internet2.jpg" alt="Fibră optică">
+      <img src="poze/internet3.jpg" alt="Satelit">
+      <img src="poze/internet4.jpg" alt="Router modern">
+    </div>
+  </section>
+
+  <section id="importanta">
+    <h2>Importanța conectării</h2>
+    <p>Conectarea la Internet este vitală în lumea modernă. Ea ne permite:</p>
+    <ul>
+      <li>Să comunicăm rapid prin e-mail, mesagerie sau apeluri video;</li>
+      <li>Să lucrăm și să studiem online;</li>
+      <li>Să accesăm informații și resurse educaționale;</li>
+      <li>Să ne relaxăm prin muzică, filme sau jocuri online;</li>
+      <li>Să participăm la viața socială digitală.</li>
+    </ul>
+  </section>
+
+  <section id="stiati">
+    <h2>Știați că...</h2>
+    <div class="facts">
+      <div class="fact">🌍 Primul mesaj trimis pe Internet a fost „LOGIN” în 1969.</div>
+      <div class="fact">⚡ Viteza Internetului crește de peste 1000 de ori la fiecare 10 ani.</div>
+      <div class="fact">📡 Fiecare secundă, peste 3 milioane de e-mailuri sunt trimise în lume.</div>
+      <div class="fact">🔐 Fiecare dispozitiv conectat are o adresă unică numită IP.</div>
+    </div>
+  </section>
+
+  <section id="test">
+    <h2>Testează-ți conexiunea</h2>
+    <div class="test">
+      <p>Simulează o verificare a vitezei Internetului tău:</p>
+      <button id="testBtn">Începe testul</button>
+      <div id="result"></div>
+    </div>
+  </section>
+
+  <script>
+    // fade la scroll
+    const sections = document.querySelectorAll('section');
+    function showSections() {
+      sections.forEach(sec => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) sec.classList.add('visible');
+      });
+    }
+    window.addEventListener('scroll', showSections);
+    showSections();
+
+    // tema dark/light
+    const toggle = document.getElementById('toggleTheme');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      toggle.textContent = document.body.classList.contains('dark') ? "☀️" : "🌙";
+    });
+
+    // sidebar activ
+    const links = document.querySelectorAll('#sidebar a');
+    window.addEventListener('scroll', () => {
+      let fromTop = window.scrollY + 100;
+      links.forEach(link => {
+        const section = document.querySelector(link.getAttribute('href'));
+        if (section.offsetTop <= fromTop && section.offsetTop + section.offsetHeight > fromTop) {
+          links.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // fire digitale
+    const canvas = document.getElementById('fireLines');
+    const ctx = canvas.getContext('2d');
+    let lines = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+    for (let i = 0; i < 50; i++) {
+      lines.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, length: Math.random()*150+100, speed: Math.random()*2+1, alpha: Math.random()*0.6+0.2 });
+    }
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#00eaff"; ctx.lineWidth = 1.2;
+      lines.forEach(l => {
+        ctx.globalAlpha = l.alpha;
+        ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x, l.y+l.length); ctx.stroke();
+        l.y += l.speed; if (l.y > canvas.height) { l.y = -l.length; l.x = Math.random()*canvas.width; }
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // particule intro
+    const canvasIntro = document.getElementById('introParticles');
+    const ctxIntro = canvasIntro.getContext('2d');
+    let particles = [];
+    function resizeIntro() {
+      canvasIntro.width = window.innerWidth;
+      canvasIntro.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeIntro);
+    resizeIntro();
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvasIntro.width,
+        y: Math.random() * canvasIntro.height,
+        r: Math.random() * 2,
+        dx: (Math.random() - 0.5) * 0.5,
+        dy: (Math.random() - 0.5) * 0.5,
+      });
+    }
+    function animateIntro() {
+      ctxIntro.clearRect(0, 0, canvasIntro.width, canvasIntro.height);
+      ctxIntro.fillStyle = "rgba(0, 234, 255, 0.7)";
+      particles.forEach(p => {
+        ctxIntro.beginPath();
+        ctxIntro.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctxIntro.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.x < 0 || p.x > canvasIntro.width) p.dx *= -1;
+        if (p.y < 0 || p.y > canvasIntro.height) p.dy *= -1;
+      });
+      requestAnimationFrame(animateIntro);
+    }
+    animateIntro();
+
+    // test viteza
+    const btn = document.getElementById('testBtn');
+    const result = document.getElementById('result');
+    btn.addEventListener('click', () => {
+      result.textContent = "Se testează conexiunea...";
+      setTimeout(() => {
+        const speed = Math.floor(Math.random()*300)+10;
+        let msg = "";
+        if (speed < 50) msg = `📶 Viteză scăzută (${speed} Mbps) – conexiune slabă`;
+        else if (speed < 150) msg = `⚡ Viteză medie (${speed} Mbps) – decentă pentru navigare`;
+        else msg = `🚀 Viteză excelentă (${speed} Mbps) – conexiune foarte rapidă!`;
+        result.textContent = msg;
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
